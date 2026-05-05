@@ -1,0 +1,9 @@
+ dpkg-buildpackage -us -uc -ui -S -sa
+dpkg-buildpackage: info: source package holyc
+dpkg-buildpackage: info: source version 0.1.0
+dpkg-buildpackage: info: source distribution unstable
+dpkg-buildpackage: info: source changed by Your Name <your.email@example.com>
+ dpkg-source --before-build .
+dpkg-checkbuilddeps: error: Unmet build dependencies: debhelper (>= 12)
+dpkg-buildpackage: warning: build dependencies/conflicts unsatisfied; aborting
+dpkg-buildpackage: warning: (Use -d flag to override.)

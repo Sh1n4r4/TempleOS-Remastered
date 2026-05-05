@@ -1,0 +1,278 @@
+/*********************************************************************
+ *                                                                   *
+ *  TempleOS Network Stack - Network.DD                              *
+ *                                                                   *
+ *  Documentation for TempleOS Network Stack                         *
+ *                                                                   *
+ *  Copyright (C) 2026 TempleOS Network Project                      *
+ *                                                                   *
+ *  This program is free software: you can redistribute it and/or    *
+ *  modify it under the terms of the GNU General Public License as   *
+ *  published by the Free Software Foundation, either version 3 of   *
+ *  the License, or (at your option) any later version.              *
+ *                                                                   *
+ *  This program is distributed in the hope that it will be useful,  *
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of   *
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the    *
+ *  GNU General Public License for more details.                     *
+ *                                                                   *
+ *  You should have received a copy of the GNU General Public        *
+ *  License along with this program.  If not, see                    *
+ *  <http://www.gnu.org/licenses/>.                                  *
+ *                                                                   *
+ ********************************************************************/
+
+/**
+ * $MK,"TempleOS Network Stack Documentation",HEADING$
+ * 
+ * $BK,"Overview"$
+ * 
+ * The TempleOS Network Stack provides TCP/IP networking capabilities
+ * for TempleOS. This implementation adds network functionality while
+ * maintaining compatibility with TempleOS design principles.
+ * 
+ * $BK,"Features"$
+ * 
+ * $UL,{
+ *   $LK,"Ethernet II framing (Layer 2)",A="MN:EthernetInit"$
+ *   $LK,"ARP - Address Resolution Protocol",A="MN:ARPInit"$
+ *   $LK,"IPv4 with fragmentation support",A="MN:IPInit"$
+ *   $LK,"ICMP - Ping functionality",A="MN:ICMPInit"$
+ *   $LK,"UDP - User Datagram Protocol",A="MN:UDPInit"$
+ *   $LK,"DNS Resolver",A="MN:DNSInit"$
+ *   $LK,"TCP with congestion control",A="MN:TCPInit"$
+ *   $LK,"BSD Socket API",A="MN:SocketInit"$
+ *   $LK,"Telnet Client",A="MN:Telnet"$
+ *   $LK,"HTTP Download (Wget)",A="MN:Wget"$
+ * }$
+ * 
+ * $BK,"Supported Hardware"$
+ * 
+ * $UL,{
+ *   $LK,"Realtek RTL8139",A="MN:RTL8139Init"$ - Common in VMs (QEMU, VirtualBox, VMware)
+ *   $LK,"Intel E1000",A=""$ - Planned support
+ * }$
+ * 
+ * $BK,"Quick Start"$
+ * 
+ * To initialize the network stack:
+ * 
+ * $CB,{
+ *   #include "Kernel/Net/MakeNet.HC"
+ *   NetInit();
+ * }$
+ * 
+ * To configure network settings:
+ * 
+ * $CB,{
+ *   IPSetAddress(
+ *     IPParseAddr("192.168.1.100"),  // IP
+ *     IPParseAddr("255.255.255.0"),  // Netmask
+ *     IPParseAddr("192.168.1.1")     // Gateway
+ *   );
+ * }$
+ * 
+ * To test connectivity:
+ * 
+ * $CB,{
+ *   Ping("8.8.8.8");           // Ping by IP
+ *   Ping("google.com");        // Ping by hostname (uses DNS)
+ * }$
+ * 
+ * $BK,"Command Reference"$
+ * 
+ * $UL,{
+ *   $LK,"NetInit()",A="MN:NetInit"$ - Initialize network stack
+ *   $LK,"NetStatus()",A="MN:NetStatus"$ - Show network status
+ *   $LK,"Ping(ip)",A="MN:Ping"$ - Send ICMP echo requests
+ *   $LK,"Telnet(host,port)",A="MN:Telnet"$ - Connect to Telnet server
+ *   $LK,"Wget(url,output)",A="MN:Wget"$ - Download file from URL
+ *   $LK,"NetConfig()",A=""$ - Configure network settings
+ * }$
+ * 
+ * $BK,"Architecture"$
+ * 
+ * The network stack follows the OSI model:
+ * 
+ * $CB,{
+ *   +------------------+
+ *   |  Application     |  Telnet, Wget (HTTP)
+ *   +------------------+
+ *   |  Socket API      |  BSD socket interface
+ *   +------------------+
+ *   |  Transport       |  TCP, UDP
+ *   +------------------+
+ *   |  Network         |  IPv4, ICMP, ARP
+ *   +------------------+
+ *   |  Data Link       |  Ethernet II
+ *   +------------------+
+ *   |  Physical        |  RTL8139 NIC driver
+ *   +------------------+
+ * }$
+ * 
+ * $BK,"File Structure"$
+ * 
+ * $CB,{
+ *   Kernel/Net/
+ *     MakeNet.HC        - Main include file
+ *     Net.HC            - Core initialization
+ *     Ethernet.HC       - Layer 2 (Ethernet)
+ *     ARP.HC            - Address Resolution
+ *     IP.HC             - IPv4 layer
+ *     ICMP.HC           - Ping/ICMP
+ *     UDP.HC            - UDP protocol
+ *     TCP.HC            - TCP protocol
+ *     DNS.HC            - DNS resolver
+ *     Socket.HC         - Socket API
+ *     Telnet.HC         - Telnet client
+ *     Wget.HC           - HTTP client
+ *     Drivers/
+ *       RTL8139.HC      - RTL8139 driver
+ * }$
+ * 
+ * $BK,"Programming Guide"$
+ * 
+ * $BK,"Using Sockets"$
+ * 
+ * $CB,{
+ *   // Create TCP socket
+ *   I64 fd = NetSocketOpen(AF_INET, SOCK_STREAM, 0);
+ *   
+ *   // Connect to server
+ *   CSockAddrIn addr;
+ *   addr.sin_family = AF_INET;
+ *   addr.sin_port = HTONS(80);
+ *   addr.sin_addr = NetGetHostByName("example.com");
+ *   NetSocketConnect(fd, &addr, sizeof(addr));
+ *   
+ *   // Send data
+ *   NetSocketSend(fd, "GET / HTTP/1.0\r\n\r\n", 18);
+ *   
+ *   // Receive response
+ *   U8 buf[1024];
+ *   I64 len = NetSocketRecv(fd, buf, sizeof(buf), 0);
+ *   
+ *   // Close
+ *   NetSocketClose(fd);
+ * }$
+ * 
+ * $BK,"UDP Example"$
+ * 
+ * $CB,{
+ *   // Create UDP socket
+ *   I64 fd = NetSocketOpen(AF_INET, SOCK_DGRAM, 0);
+ *   
+ *   // Send DNS query
+ *   CSockAddrIn dns;
+ *   dns.sin_port = HTONS(53);
+ *   dns.sin_addr = IPParseAddr("8.8.8.8");
+ *   NetSocketSendTo(fd, query, len, 0, &dns, sizeof(dns));
+ *   
+ *   // Receive response
+ *   NetSocketRecvFrom(fd, buf, sizeof(buf), 0, &dns, &addrlen);
+ * }$
+ * 
+ * $BK,"Configuration"$
+ * 
+ * $BK,"Static Configuration"$
+ * 
+ * $CB,{
+ *   IPSetAddress(ip, netmask, gateway);
+ *   IPSetDNS(dns_server);
+ * }$
+ * 
+ * $BK,"DHCP Support"$
+ * 
+ * DHCP client is planned for future release.
+ * 
+ * $BK,"Limitations"$
+ * 
+ * $UL,{
+ *   $BK,"IPv6"$ - Not implemented (IPv4 only)
+ *   $BK,"HTTPS"$ - SSL/TLS not implemented
+ *   $BK,"UDP Fragmentation"$ - Limited support
+ *   $BK,"Multicast"$ - Basic support only
+ *   $BK,"Raw Sockets"$ - Limited implementation
+ * }$
+ * 
+ * $BK,"Performance Notes"$
+ * 
+ * $UL,{
+ *   $BK,"MTU"$ - Default 1500 bytes (Ethernet standard)
+ *   $BK,"TCP Window"$ - 64KB default
+ *   $BK,"Socket Buffers"$ - 8KB default
+ *   $BK,"DNS Cache"$ - 300 second TTL
+ * }$
+ * 
+ * $BK,"Troubleshooting"$
+ * 
+ * $BK,"No NIC Found"$
+ * 
+ * If RTL8139Init() reports no hardware found:
+ * $UL,{
+ *   Verify VM network adapter is set to RTL8139
+ *   Check PCI bus scanning in RTL8139Find()
+ *   Ensure I/O ports are not conflicting
+ * }$
+ * 
+ * $BK,"Ping Fails"$
+ * 
+ * If Ping() shows no response:
+ * $UL,{
+ *   Verify IP configuration with NetStatus()
+ *   Check ARP cache with ARPStatus()
+ *   Verify gateway is reachable
+ *   Check firewall settings on host
+ * }$
+ * 
+ * $BK,"DNS Resolution Fails"$
+ * 
+ * If hostname resolution fails:
+ * $UL,{
+ *   Verify DNS server with IPStatus()
+ *   Try alternative DNS (8.8.8.8, 1.1.1.1)
+ *   Check UDP port 53 is not blocked
+ * }$
+ * 
+ * $BK,"License"$
+ * 
+ * This network stack is licensed under the GNU General Public
+ * License version 3 (GPL-3.0). See individual source files
+ * for complete license text.
+ * 
+ * $BK,"Contributing"$
+ * 
+ * To contribute to the TempleOS Network Stack:
+ * $OL,{
+ *   Follow HolyC coding conventions
+ *   Add GPL header to new files
+ *   Test in QEMU with RTL8139
+ *   Document new features in this file
+ *   Submit via Git mirror repository
+ * }$
+ * 
+ * $BK,"See Also"$
+ * 
+ * $UL,{
+ *   $LK,"HolyC Language Reference",A="DD:HolyC"$
+ *   $LK,"Command Line Overview",A="DD:CmdLineOverview"$
+ *   $LK,"PCI BIOS",A="MN:PCIReadU32"$
+ *   $LK,"Interrupt Handling",A="MN:IntEntrySet"$
+ * }$
+ * 
+ * $BK,"RFC References"$
+ * 
+ * $UL,{
+ *   RFC 791 - Internet Protocol
+ *   RFC 792 - ICMP
+ *   RFC 793 - TCP
+ *   RFC 768 - UDP
+ *   RFC 826 - ARP
+ *   RFC 1035 - DNS
+ *   RFC 854 - Telnet
+ *   RFC 2616 - HTTP/1.1
+ * }$
+ */
+
+// This is a documentation-only file
+// Include in your project with: #include "Doc/Network.DD"

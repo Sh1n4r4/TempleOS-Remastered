@@ -1,0 +1,40 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Format: 1.8
+Date: Sat, 28 Mar 2026 14:10:03 +0100
+Source: holyc
+Built-For-Profiles: noudeb
+Architecture: source
+Version: 0.1.0-1
+Distribution: noble
+Urgency: medium
+Maintainer: Sh1n4r4 <mitonohikari74@zohomail.com>
+Changed-By: karin <mitonohikari74@zohomail.com>
+Changes:
+ holyc (0.1.0-1) noble; urgency=medium
+ .
+   * Initial release
+Checksums-Sha1:
+ 5a19817a7e6eeb82fdad25bac7db2ca51574d7c6 1211 holyc_0.1.0-1.dsc
+ 2164a803c2c9ae282468448b88d690364676dde2 2751114 holyc_0.1.0.orig.tar.gz
+ 2e5764a06495d028a69af9ccc1456a055f7bb97e 3092 holyc_0.1.0-1.debian.tar.xz
+ 817f72246a0aa021e01c0851ae56179620a263dd 6885 holyc_0.1.0-1_source.buildinfo
+Checksums-Sha256:
+ 12c5976ca3d708d237d563c80881bb3b1ee2a6d0e0cc6412c977a5d3264ec85e 1211 holyc_0.1.0-1.dsc
+ 9b8d80ae6e37a37637bf1ba2db038a35049a384ec7478a4010f68d4e479c1ae9 2751114 holyc_0.1.0.orig.tar.gz
+ 61992e546b405743f1e878f5b448c5387a8e128593440448a183edec6b62474f 3092 holyc_0.1.0-1.debian.tar.xz
+ 80c4aadcf49091b5765d73b32944a2a3432d13dc4f7dce9541b4f37ebfd5379f 6885 holyc_0.1.0-1_source.buildinfo
+Files:
+ 10ae0063a35f13ef0bd6b9ac6ee70d4c 1211 devel optional holyc_0.1.0-1.dsc
+ be995f478aefb3611ed7664b185b0748 2751114 devel optional holyc_0.1.0.orig.tar.gz
+ 4501f5cb56debb1e60420ad068a9cbd0 3092 devel optional holyc_0.1.0-1.debian.tar.xz
+ 3a95c4f7f88fdad7026f0898c41cd865 6885 devel optional holyc_0.1.0-1_source.buildinfo
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQQETB7HdYoTdiFas34xasRdqAlQYAUCacfTNwAKCRAxasRdqAlQ
+YH7tAQCEXbshnLjkQIgTj50nPawGUvd0EN82DofRQQuOWNVSHQEAysOQTMhvliKD
+mfIMsfOHqynfeVkt8qLrL4KYH58ZoAk=
+=6jx6
+-----END PGP SIGNATURE-----

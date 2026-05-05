@@ -1,0 +1,39 @@
+ dpkg-buildpackage -us -uc -ui -S -sa
+dpkg-buildpackage: info: source package holyc
+dpkg-buildpackage: info: source version 0.1.0-2
+dpkg-buildpackage: info: source distribution noble
+dpkg-buildpackage: info: source changed by karin <mitonohikari74@zohomail.com>
+ dpkg-source --before-build .
+ debian/rules clean
+dh clean
+   dh_auto_clean
+	make -j4 clean
+make[1]: Entering directory '/home/karin/TempleOS/holyc-go'
+[1;33mCleaning...[0m 
+rm -f holyc holyc.exe
+rm -rf dist/
+rm -rf pkg/
+rm -rf *.bin
+rm -rf debian/holyc
+rm -rf rpm-build/
+[0;32mClean complete[0m 
+make[1]: Leaving directory '/home/karin/TempleOS/holyc-go'
+   dh_clean
+ dpkg-source -b .
+dpkg-source: info: using source format '3.0 (quilt)'
+dpkg-source: info: building holyc using existing ./holyc_0.1.0.orig.tar.gz
+dpkg-source: info: using patch list from debian/patches/series
+dpkg-source: warning: ignoring deletion of file holyc, use --include-removal to override
+dpkg-source: warning: ignoring deletion of file test.bin, use --include-removal to override
+dpkg-source: info: building holyc in holyc_0.1.0-2.debian.tar.xz
+dpkg-source: info: building holyc in holyc_0.1.0-2.dsc
+ dpkg-genbuildinfo --build=source -O../holyc_0.1.0-2_source.buildinfo
+ dpkg-genchanges -sa --build=source -O../holyc_0.1.0-2_source.changes
+dpkg-genchanges: info: including full source code in upload
+ dpkg-source --after-build .
+dpkg-buildpackage: info: source-only upload (original source is included)
+Now running lintian holyc_0.1.0-2_source.changes ...
+E: holyc source: source-is-missing [holyc-go]
+E: holyc source: source-is-missing [holyc]
+W: holyc source: typo-in-debhelper-override-target override_dh_build => override_dh_auto_build [debian/rules:7]
+Finished running lintian.
