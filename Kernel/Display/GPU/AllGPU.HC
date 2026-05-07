@@ -14,12 +14,6 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 */
 
-#include "IntelGPU.HC"
-#include "AMDGPU.HC"
-#include "NVIDIAGPU.HC"
-#include "VirtualGPU.HC"
-#include "LegacyGPU.HC"
-#include "ARMGPU.HC"
 U0 GPUAutoDetect()
 {
   I16 vendor = PciRead16(0,0,0,0x00);
